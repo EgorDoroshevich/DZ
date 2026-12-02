@@ -1,15 +1,21 @@
-<div
-  class="flex item-list min-w-200"
+<button
+  class="flex items-start item-list min-w-200"
   [class.selected]="selectedItemId() === id()"
   (click)="selectItem.emit(id())"
 >
-  <div class="mx-2 flex gap-3">
-    <div class="w-130">
+  <div class="mx-2 flex items-start gap-3">
+    <div class="w-130 flex flex-col justify-start items-start">
       <span>Текст</span>
-      <p>{{ text() }}</p>
+
+      @if (currentClick()) {
+        <input [style.width]="'600px'" type="text" [(ngModel)]="draft" />
+        <app-action-button (buttonClick)="save(id())" [name]="'Сохранить'"></app-action-button>
+      } @else {
+        <p (dblclick)="dblClick()">{{ text() }}</p>
+      }
     </div>
   </div>
   <div>
     <app-button [title]="'Удалить'" [deleted]="true" (buttonClick)="buttonClick.emit(id())" />
   </div>
-</div>
+</button>

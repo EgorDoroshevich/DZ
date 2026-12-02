@@ -10,29 +10,10 @@ import { ButtonComponent } from '../../shared/button-component/button-component'
 import { TextFieldModule } from '@angular/cdk/text-field';
 import { MatSelectModule } from '@angular/material/select';
 import { TooltipDirective } from '../../shared/directive/tooltip';
-interface TodoListItem {
-  id: number;
-  text: string;
-  description: string;
-}
+import { TodoListItem } from '../model/interface';
+import { TodoService } from '../../services/todo-service';
+import { ToastService } from '../../services/toast-service';
 
-const todoListItem: TodoListItem[] = [
-  {
-    id: 1,
-    text: 'Lorem, ipsum dolor sit amet consectetur adipisicing elit. Molestiae ea assumenda, reiciendis, ullam cupiditate nemo blanditiis inventore minus facere odit minima, fugit consequatur perferendis odio',
-    description: 'sit amet consectetur adipisicing elit',
-  },
-  {
-    id: 2,
-    text: 'Lorem, ipsum dolor sit amet cupiditate nemo blanditiis inventore minus facere odit minima, fugit consequatur perferendis odio',
-    description: 'sit amet djshdvjn sdvn sdk adipisicing elit',
-  },
-  {
-    id: 3,
-    text: 'Lorem molestiae ea assumenda, reiciendis, ullam cupiditate nemo blanditiis inventore minus facere odit minima, fugit consequatur perferendis odio',
-    description: 'sit amet djshdvjn sdvn sdk ef kjef  adipisicing elit',
-  },
-];
 @Component({
   standalone: true,
   imports: [
@@ -52,7 +33,10 @@ const todoListItem: TodoListItem[] = [
 })
 export class TodoList implements OnInit {
   private destroyRef = inject(DestroyRef);
-  readonly items = signal<TodoListItem[]>(todoListItem);
+  private readonly toast = inject(ToastService);
+  readonly service = inject(TodoService);
+
+  readonly items = signal<TodoListItem[]>(this.service.todoListItem);
 
   readonly selectedItemId = signal<number | null>(null);
   readonly isLoading = signal<boolean>(false);
@@ -74,6 +58,7 @@ export class TodoList implements OnInit {
     this.items.update((todoListItem: TodoListItem[]) => {
       return [...todoListItem, value];
     });
+    this.toast.success('Заметка добавлена');
     this.note = '';
     this.description = '';
   }
@@ -82,6 +67,7 @@ export class TodoList implements OnInit {
     if (!id) return;
     const deletedItems = this.items().filter((item) => item.id !== id);
     this.items.set(deletedItems);
+    this.toast.success('Заметка удалена');
   }
 
   selectItem(id: number | null) {

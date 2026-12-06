@@ -1,4 +1,4 @@
-import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -10,7 +10,6 @@ import { ButtonComponent } from '../../shared/button-component/button-component'
 import { TextFieldModule } from '@angular/cdk/text-field';
 import { MatSelectModule } from '@angular/material/select';
 import { TooltipDirective } from '../../shared/directive/tooltip';
-import { TodoListItem } from '../model/interface';
 import { TodoService } from '../../services/todo-service';
 import { ToastService } from '../../services/toast-service';
 
@@ -36,7 +35,8 @@ export class TodoList implements OnInit {
   private readonly toast = inject(ToastService);
   readonly service = inject(TodoService);
 
-  readonly items = signal<TodoListItem[]>(this.service.todoListItem);
+  // если использовать computed тогда тудулист переделал в сигнал, потому что не отслеживает
+  readonly items = computed(() => this.service.todoListItem());
 
   readonly selectedItemId = signal<number | null>(null);
   readonly isLoading = signal<boolean>(false);
@@ -55,9 +55,7 @@ export class TodoList implements OnInit {
     if (this.note.length === 0) return;
     const maxId = this.items().reduce((max, item) => Math.max(max, item.id), 0);
     const value = { id: maxId + 1, text: this.note, description: this.description };
-    this.items.update((todoListItem: TodoListItem[]) => {
-      return [...todoListItem, value];
-    });
+    this.service.addItem(value);
     this.toast.success('Заметка добавлена');
     this.note = '';
     this.description = '';
@@ -65,8 +63,7 @@ export class TodoList implements OnInit {
 
   deleteNote(id: number) {
     if (!id) return;
-    const deletedItems = this.items().filter((item) => item.id !== id);
-    this.items.set(deletedItems);
+    this.service.deleteItem(id);
     this.toast.success('Заметка удалена');
   }
 

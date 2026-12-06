@@ -30,7 +30,7 @@ export class TodoItem {
   }
 
   save(id: number) {
-    this.service.updateToDoList({
+    this.service.updateToDoItem({
       id: id,
       text: this.draft(),
       description: this.description(),

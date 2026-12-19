@@ -1,0 +1,13 @@
+<div class="toast-container">
+  @for (msg of messages(); track msg.id) {
+    <div class="toast" [class]="'toast toast--' + msg.severity">
+      <div class="toast__body">
+        <div class="toast__summary">{{ msg.summary }}</div>
+        <div class="toast__detail">{{ msg.detail }}</div>
+      </div>
+      <button type="button" class="toast__close" (click)="toast.remove(msg.id)">×</button>
+    </div>
+  }
+</div>
+
+<!--  Вообще нравиться пользоваться готовой библиотекой PrimeNG для тост сервиса -->

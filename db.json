@@ -1,0 +1,47 @@
+{
+  "todoList": [
+    {
+      "text": "asdasd kwdjc djksncs kjdn ckjsd",
+      "description": "asdasd",
+      "status": "Completed",
+      "id": "diJQr4cYFu4"
+    },
+    {
+      "text": "ДЛОТЛОРЫИОЛИРЧл офриывол фиысол ифыол сывро сылвор слоырвис ",
+      "description": "эолита лоывсоыврислоы ирвсло ирывсол ы",
+      "status": "InProgress",
+      "id": "p30b6rQ0m6A"
+    },
+    {
+      "text": "ascasca",
+      "description": "ascascsacx",
+      "status": "InProgress",
+      "id": "Wm8GRYiOt-U"
+    },
+    {
+      "text": "as",
+      "description": "as",
+      "status": "InProgress",
+      "id": "2n8l6CTSakY"
+    },
+    {
+      "text": "asd",
+      "description": "sa",
+      "status": "InProgress",
+      "id": "D3AJiBWSA8M"
+    },
+    {
+      "text": "asas",
+      "description": "as",
+      "status": "Completed",
+      "id": "1I1o93O65pE"
+    },
+    {
+      "text": "qsxqsx",
+      "description": "ask",
+      "status": "Completed",
+      "id": "-2UybRfOJ8Y"
+    }
+  ],
+  "$schema": "./node_modules/json-server/schema.json"
+}

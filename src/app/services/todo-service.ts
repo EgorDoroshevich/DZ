@@ -1,40 +1,32 @@
-import { Service, signal } from '@angular/core';
-import { TodoListItem } from '../pages/model/interface';
+import { Service, inject } from '@angular/core';
+import { TodoListItem, TodoStatus } from '../pages/model/interface';
+import { MOCK_ARR } from '../pages/constatns/constants';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
 
 @Service()
 export class TodoService {
-  readonly todoListItem = signal<TodoListItem[]>([
-    {
-      id: 1,
-      text: 'Lorem, ipsum dolor sit amet consectetur adipisicing elit. Molestiae ea assumenda, reiciendis, ullam cupiditate nemo blanditiis inventore minus facere odit minima, fugit consequatur perferendis odio',
-      description: 'sit amet consectetur adipisicing elit',
-    },
-    {
-      id: 2,
-      text: 'Lorem, ipsum dolor sit amet cupiditate nemo blanditiis inventore minus facere odit minima, fugit consequatur perferendis odio',
-      description: 'sit amet djshdvjn sdvn sdk adipisicing elit',
-    },
-    {
-      id: 3,
-      text: 'Lorem molestiae ea assumenda, reiciendis, ullam cupiditate nemo blanditiis inventore minus facere odit minima, fugit consequatur perferendis odio',
-      description: 'sit amet djshdvjn sdvn sdk ef kjef  adipisicing elit',
-    },
-  ]);
+  readonly http = inject(HttpClient);
+  readonly url = `http://localhost:3000/todoList`;
+  readonly items = MOCK_ARR;
 
-  getToDoList() {
-    return this.todoListItem;
+  getToDoList(status: TodoStatus | null): Observable<TodoListItem[]> {
+    if (status === null) {
+      return this.http.get<TodoListItem[]>(this.url);
+    } else {
+      return this.http.get<TodoListItem[]>(this.url, { params: { status } });
+    }
   }
 
-  // исправил имя на обновить 1 айтем ))
+  addItem(item: Omit<TodoListItem, 'id'>): Observable<TodoListItem> {
+    return this.http.post<TodoListItem>(this.url, item);
+  }
+
   updateToDoItem(item: TodoListItem) {
-    this.todoListItem.update((curr) => curr.map((i) => (i.id === item.id ? item : i)));
+    return this.http.patch<TodoListItem>(`${this.url}/${item.id}`, item);
   }
 
-  addItem(item: TodoListItem) {
-    return this.todoListItem.update((curr) => [...curr, item]);
-  }
-
-  deleteItem(id: number) {
-    return this.todoListItem.update((item) => item.filter((i) => i.id !== id));
+  deleteItem(id: number): Observable<void> {
+    return this.http.delete<void>(`${this.url}/${id}`);
   }
 }

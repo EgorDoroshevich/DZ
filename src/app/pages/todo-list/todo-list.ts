@@ -1,17 +1,17 @@
-import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { Component, OnInit, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { TodoItem } from '../todo-item/todo-item';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { timer } from 'rxjs';
-import { ButtonComponent } from '../../shared/button-component/button-component';
 import { TextFieldModule } from '@angular/cdk/text-field';
 import { MatSelectModule } from '@angular/material/select';
 import { TooltipDirective } from '../../shared/directive/tooltip';
-import { TodoService } from '../../services/todo-service';
-import { ToastService } from '../../services/toast-service';
+import { FormField, form } from '@angular/forms/signals';
+import { TodoCreateItem, formModel } from '../../shared/todo-create-item/todo-create-item';
+import { TodoStore } from '../../core/custom-store/todo-store';
+
+export type filter = 'InProgress' | 'Completed' | null;
 
 @Component({
   standalone: true,
@@ -21,50 +21,47 @@ import { ToastService } from '../../services/toast-service';
     FormsModule,
     TodoItem,
     MatProgressSpinnerModule,
-    ButtonComponent,
     MatSelectModule,
     TextFieldModule,
     TooltipDirective,
+    FormField,
+    TodoCreateItem,
   ],
   selector: 'app-todo-list',
   styleUrl: './todo-list.css',
   templateUrl: './todo-list.html',
 })
 export class TodoList implements OnInit {
-  private destroyRef = inject(DestroyRef);
-  private readonly toast = inject(ToastService);
-  readonly service = inject(TodoService);
+  private readonly store = inject(TodoStore);
 
-  // если использовать computed тогда тудулист переделал в сигнал, потому что не отслеживает
-  readonly items = computed(() => this.service.todoListItem());
-
+  readonly filterOptions: filter[] = ['InProgress', 'Completed'];
+  readonly model = signal<{ status: filter }>({ status: null });
+  readonly filterForm = form(this.model);
   readonly selectedItemId = signal<number | null>(null);
-  readonly isLoading = signal<boolean>(false);
-  note = '';
-  description = '';
 
-  ngOnInit(): void {
-    this.isLoading.set(true);
-
-    timer(2000)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe(() => this.isLoading.set(false));
+  constructor() {
+    effect(() => {
+      const filter = this.filterForm.status().value();
+      this.store.getToDoList(filter);
+    });
   }
 
-  addNote() {
-    if (this.note.length === 0) return;
-    const maxId = this.items().reduce((max, item) => Math.max(max, item.id), 0);
-    const value = { id: maxId + 1, text: this.note, description: this.description };
-    this.service.addItem(value);
-    this.toast.success('Заметка добавлена');
-    this.note = '';
-    this.description = '';
+  ngOnInit(): void {
+    this.store.getToDoList(null);
+  }
+
+  addNote(value: formModel) {
+    if (value.text.length === 0) return;
+    this.store.addCardItem({
+      text: value.text,
+      description: value.description,
+      status: 'Completed',
+    });
   }
 
   deleteNote(id: number) {
     if (!id) return;
-    this.service.deleteItem(id);
-    this.toast.success('Заметка удалена');
+    this.store.deleteCardItem(id);
   }
 
   selectItem(id: number | null) {

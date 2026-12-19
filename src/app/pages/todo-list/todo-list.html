@@ -1,16 +1,29 @@
-@if (isLoading()) {
+@if (store.isLoading()) {
   <div class="flex w-full items-center justify-center h-screen">
     <mat-spinner></mat-spinner>
   </div>
 } @else {
-  <div class="main-container w-full">
+  <div class="main-container w-full bg-slate-50 h-screen">
     <div class="flex items-center justify-center w-200">
-      <h1>To Do List</h1>
+      <div>
+        <h1>To Do List</h1>
+      </div>
+    </div>
+    <div class="mx-4">
+      <mat-form-field>
+        <mat-label>Фильтр по статусу</mat-label>
+        <mat-select [formField]="filterForm.status">
+          @for (item of filterOptions; track item) {
+            <mat-option [value]="item">{{ item }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
     </div>
     <div class="flex gap-5">
       <div class="flex items-center justify-between w-200 descriptions">
-        @for (item of items(); track item.id) {
+        @for (item of store.items(); track item.id) {
           <app-todo-item
+            [status]="item.status"
             [appTooltip]="item.description"
             [id]="item.id"
             [description]="item.description"
@@ -22,9 +35,9 @@
         }
       </div>
       <div
-        class="mt-4 w-100 h-85 border border-black bg-amber-100 flex items-center justify-center"
+        class="mt-4 w-100 h-85 border rounded-2xl border-black bg-slate-50 flex items-center justify-center"
       >
-        @for (item of items(); track item.id) {
+        @for (item of store.items(); track item.id) {
           @if (selectedItemId() === item.id && selectedItemId !== null) {
             {{ item.description }}
           }
@@ -32,22 +45,7 @@
       </div>
     </div>
     <div class="flex items-center justify-between w-200">
-      <mat-form-field>
-        <mat-label>Напишите заметку</mat-label>
-        <input name="note" matInput [(ngModel)]="note" />
-      </mat-form-field>
-
-      <mat-form-field>
-        <mat-label>Textarea</mat-label>
-        <textarea matInput name="description" [(ngModel)]="description"></textarea>
-      </mat-form-field>
-      <app-button
-        [appTooltip]="'Добавить заметку'"
-        [title]="'Добавить'"
-        (buttonClick)="addNote()"
-        [addButton]="true"
-        [isDisabled]="note.length === 0 && description.length === 0"
-      />
+      <app-todo-create-item (formSubmit)="addNote($event)" />
     </div>
   </div>
 }

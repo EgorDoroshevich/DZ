@@ -8,8 +8,10 @@ import { Component, input, output } from '@angular/core';
 })
 export class ButtonComponent {
   title = input<string>('');
-  buttonClick = output(); // переименовал, потому что ESlint надоел ругаться
+  buttonClick = output();
   isDisabled = input<boolean>(false);
   addButton = input<boolean>(false);
   deleted = input<boolean>(false);
+  type = input<string>('text');
+  width = input<string>('200px');
 }

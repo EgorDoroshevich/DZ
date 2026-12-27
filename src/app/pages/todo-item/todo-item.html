@@ -1,21 +1,43 @@
-<button
-  class="flex items-start item-list min-w-200"
-  [class.selected]="selectedItemId() === id()"
-  (click)="selectItem.emit(id())"
->
-  <div class="mx-2 flex items-start gap-3">
-    <div class="w-130 flex flex-col justify-start items-start">
-      <span>Текст</span>
+<div class="flex items-center">
+  <div class="flex items-center justify-center w-10 h-10 bg-amber-200">
+    <input type="checkbox" [formField]="checkboxForm.checkbox" (change)="toggleStatus()" />
+  </div>
+  <button
+    class="flex items-start item-list min-w-200 border-slate-200"
+    [class.selected]="selectedItemId() === id()"
+    (click)="selectItem.emit(id())"
+  >
+    @if (status() === 'Completed') {
+      <span class="bg-amber-100 text-amber-700 p-2 rounded-2xl">{{ status() }}</span>
+    } @else {
+      <span class="bg-emerald-100 text-emerald-700 p-2 rounded-2xl">{{ status() }}</span>
+    }
 
-      @if (currentClick()) {
-        <input [style.width]="'600px'" type="text" [(ngModel)]="draft" />
-        <app-action-button (buttonClick)="save(id())" [name]="'Сохранить'"></app-action-button>
-      } @else {
-        <p (dblclick)="dblClick()">{{ text() }}</p>
-      }
+    <div class="mx-2 flex items-start gap-3">
+      <div class="w-130 flex flex-col justify-start items-start">
+        @if (currentClick()) {
+          <div class="flex items-center gap-4">
+            <input
+              class="w-full max-w-xl rounded-md border border-slate-300 px-3 py-1.5 text-sm outline-none focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100"
+              [style.width]="'300px'"
+              type="text"
+              [(ngModel)]="draft"
+            />
+            <app-action-button (buttonClick)="save(id())">Сохранить</app-action-button>
+          </div>
+        } @else {
+          <span class="text-slate-800 text-[14px]">Описание карточки</span>
+          <p class="text-slate-500 text-[12px]" (dblclick)="dblClick()">{{ text() }}</p>
+        }
+      </div>
     </div>
-  </div>
-  <div>
-    <app-button [title]="'Удалить'" [deleted]="true" (buttonClick)="buttonClick.emit(id())" />
-  </div>
-</button>
+    <div>
+      <app-button
+        [width]="'100px'"
+        [title]="'Удалить'"
+        [deleted]="true"
+        (buttonClick)="buttonClick.emit(id())"
+      />
+    </div>
+  </button>
+</div>

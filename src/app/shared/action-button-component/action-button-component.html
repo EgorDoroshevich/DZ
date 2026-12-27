@@ -8,5 +8,5 @@
   (click)="buttonClick.emit()"
   [class.disabled]="isDisabled()"
 >
-  {{ name() }}
+  <ng-content> </ng-content>
 </button>

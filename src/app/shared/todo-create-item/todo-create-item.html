@@ -1,0 +1,21 @@
+<form (submit)="onSubmit($event)" class="flex gap-10 items-center">
+  <div class="flex gap-10">
+    <mat-form-field>
+      <mat-label>Напишите заметку</mat-label>
+      <input matInput type="text" [formField]="formField.text" />
+    </mat-form-field>
+
+    <mat-form-field>
+      <mat-label>Textarea</mat-label>
+      <input matInput type="text" [formField]="formField.description" />
+    </mat-form-field>
+  </div>
+
+  <app-button
+    [appTooltip]="'Добавить заметку'"
+    [title]="'Добавить'"
+    [type]="'submit'"
+    [addButton]="true"
+    [isDisabled]="formField.description.length === 0 && formField.text.length === 0"
+  />
+</form>

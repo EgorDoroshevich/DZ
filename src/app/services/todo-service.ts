@@ -1,6 +1,5 @@
 import { Service, inject } from '@angular/core';
 import { TodoListItem, TodoStatus } from '../pages/model/interface';
-import { MOCK_ARR } from '../pages/constatns/constants';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
@@ -8,7 +7,6 @@ import { Observable } from 'rxjs';
 export class TodoService {
   readonly http = inject(HttpClient);
   readonly url = `http://localhost:3000/todoList`;
-  readonly items = MOCK_ARR;
 
   getToDoList(status: TodoStatus | null): Observable<TodoListItem[]> {
     if (status === null) {

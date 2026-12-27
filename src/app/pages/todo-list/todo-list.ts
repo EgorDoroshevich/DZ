@@ -1,4 +1,4 @@
-import { Component, OnInit, effect, inject, signal } from '@angular/core';
+import { Component, effect, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -31,7 +31,7 @@ export type filter = 'InProgress' | 'Completed' | null;
   styleUrl: './todo-list.css',
   templateUrl: './todo-list.html',
 })
-export class TodoList implements OnInit {
+export class TodoList {
   private readonly store = inject(TodoStore);
 
   readonly filterOptions: filter[] = ['InProgress', 'Completed'];
@@ -44,10 +44,6 @@ export class TodoList implements OnInit {
       const filter = this.filterForm.status().value();
       this.store.getToDoList(filter);
     });
-  }
-
-  ngOnInit(): void {
-    this.store.getToDoList(null);
   }
 
   addNote(value: formModel) {
